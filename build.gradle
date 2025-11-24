@@ -1,0 +1,47 @@
+plugins {
+    id 'java-gradle-plugin'
+    id 'maven-publish'
+}
+
+group = 'dev.railroadide'
+version = '1.0.1'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release.set(17)
+}
+
+dependencies {
+    implementation gradleApi()
+    implementation localGroovy()
+}
+
+gradlePlugin {
+    plugins {
+        create('railroadDownloadSources') {
+            id = 'dev.railroadide.downloadSourcesPlugin'
+            implementationClass = 'dev.railroadide.downloadsources.RailroadDownloadSourcesPlugin'
+            displayName = 'Download Sources and Javadoc'
+            description = 'Downloads sources and Javadoc artifacts for project dependencies.'
+            tags.set(['sources', 'javadoc', 'dependencies', 'documentation'])
+        }
+    }
+}
+
+publishing {
+    repositories {
+        mavenLocal()
+        maven {
+            url "https://maven.railroadide.dev/releases"
+            credentials {
+                username = System.getenv("RAILROAD_MAVEN_USERNAME")
+                password = System.getenv("RAILROAD_MAVEN_PASSWORD")
+            }
+        }
+    }
+}
